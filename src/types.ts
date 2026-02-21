@@ -2,11 +2,11 @@ import { TAPER_PROFILES } from "./taper-profiles";
 
 /** Normalized price window with real Date instances. */
 export interface PriceWindow {
-  /* Window start time. */
+  /** Window start time (inclusive). */
   start: Date;
-  /* Window end time. */
+  /** Window end time (exclusive). */
   end: Date;
-  /* Price value for this window. */
+  /** Spot price value for this window (e.g. €/kWh). */
   value: number;
 }
 
@@ -22,6 +22,7 @@ export interface ScheduledLoad {
   gridVoltageDrop?: number;
 }
 
+/** Internal cache of price and load-segment data derived from raw config inputs. */
 export interface PriceCacheData {
   /** Hourly prices including already-started spots. */
   pricesAllWithPastSpots: PriceWindow[];
@@ -46,38 +47,13 @@ export interface LoadSegment {
   gridVoltageDrop?: number;
 }
 
+/** A `PriceWindow` subdivided by overlapping `ScheduledLoad` boundaries, annotated with load metadata. */
 export interface PriceSegment extends PriceWindow, LoadSegment {}
 
-export interface PriceWindowWithMeta extends PriceWindow {
-  /** Flag set when the price falls below `priceLimit`. */
-  isCheap?: boolean;
-  /** Flag set when the segment is marked as chargeable in the plan. */
-  isChargeable?: boolean;
-}
-
-export interface TaperInfo {
-  /** Soc where the taper begins. */
-  kneeStartPct: number;
-  /** Sorted empirical caps keyed by level. */
-  empirical: ReadonlyArray<{
-    power: number;
-    level: number;
-  }>;
-  /** Nominal full charger output in watts. */
-  nominalFullPowerW: number;
-  /** Optional profile name used for these caps. */
-  profileName?: string;
-}
-
-export interface AnalysisContext {
-  maxChargerAmps: number;
-  maxFuseAmps: number;
-  nextDesiredDepartureTime: Date;
-  dayAfterNextDesiredDepartureTime: Date;
-  spotStart: Date;
-}
-
+/** Union of all built-in taper profile names. Extends automatically when new profiles are added to `TAPER_PROFILES`. */
 export type SupportedTaperProfiles = keyof typeof TAPER_PROFILES;
+
+/** Ordered array of empirical power-cap points, sorted ascending by `level` (SoC %). */
 export interface TaperProfile extends ReadonlyArray<{
   power: number;
   level: number;
@@ -110,42 +86,21 @@ export interface EVChargeConfig {
   empiricalTaperPoints?: TaperProfile | SupportedTaperProfiles;
 }
 
-export interface Calcs {
-  /** Total wall energy that can be delivered across the provided windows. */
-  capacityWallWh: (
-    windows: PriceWindow[],
-    rangeStart: Date,
-    rangeEnd: Date,
-    initialSoc: number,
-  ) => number;
-  /** Estimate when the requested wall Wh will be reached or `null` if impossible. */
-  estimateReadyAt: (
-    windows: PriceWindow[],
-    rangeStart: Date,
-    requiredWallWh: number,
-    initialSoc: number,
-  ) => Date | null;
-  /** Available power for a single segment after taper and overrides. */
-  segmentAvailablePowerW: (soc: number, segment: LoadSegment) => number;
-  /** Expected max output power (pre-loss) for the current SoC. */
-  expectedMaxPowerAtSoc: (soc: number) => number;
-}
-
+/** Resolved runtime settings derived from `EVChargeConfig` and used throughout the analysis. */
 export interface EVChargeSettings {
-  /** Number of phases being used for charging. */
+  /** Number of AC phases used for charging (1 or 3). */
   phaseCount: number;
-  /** Nominal grid voltage. */
+  /** Nominal grid voltage in volts (default 230 V). */
   voltage: number;
-  /** Sorted empirical grind of power caps over SoC or empty when not provided. */
+  /** Sorted empirical power-cap points over SoC, or `undefined` when no taper is configured. */
   empiricalTaperPoints?: ReadonlyArray<{ power: number; level: number }>;
-  /** Named taper profile (if used). */
+  /** Named taper profile that was resolved, if a profile string was supplied. */
   taperProfileName?: string;
-  /** SoC percentage when taper analysis kicks in. */
+  /** SoC percentage at which taper interpolation begins (first `level` entry). */
   taperKneeStartPct: number;
 }
 
 export interface EVChargeResult {
-  /** Percentage still needed to reach the target SoC. */
   /** Total wall Wh required to hit the target SoC. */
   energyToFullWallWh: number;
   /** Wall Wh possible before the desired departure today. */
@@ -162,4 +117,6 @@ export interface EVChargeResult {
   chargeCompletedTime?: string;
   /** When the next chargeable window starts, if any. */
   nextChargeStartTime?: string;
+  /** Ordered list of segments scheduled for charging (sorted by start time). */
+  chargingSegments: PriceSegment[];
 }

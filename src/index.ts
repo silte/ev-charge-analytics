@@ -9,22 +9,15 @@ import type {
   ScheduledLoad,
 } from "./types";
 import { buildPriceCacheData } from "./prices";
-import {
-  calculatePowerFromAmps,
-  clamp,
-  hoursBetween,
-  toNumber,
-  ChargeAmountConverter,
-} from "./common";
+import { clamp, hoursBetween, toNumber, ChargeAmountConverter } from "./common";
 import { normalizeScheduledLoad, createSegmentsWithLoadAmps } from "./segments";
-import { resolveTaperPoints, createExpectedMaxPowerAtSoc } from "./taper";
+import { resolveTaperPoints } from "./taper";
+import {
+  ChargePowerCalculator,
+  type AmpsConfiguration,
+} from "./power-calculator";
 
 const DEFAULT_VOLTAGE = 230;
-
-type AmpsConfiguration = {
-  maxChargerAmps: number;
-  maxFuseAmps: number;
-};
 
 export class EVChargeAnalytics {
   private readonly settings: EVChargeSettings;
@@ -33,7 +26,7 @@ export class EVChargeAnalytics {
   private readonly targetBatteryLevel: number;
   private readonly batteryChargeDeltaPercentage: number;
   private readonly priceLimit: number;
-  private readonly ampsConfig: AmpsConfiguration;
+  private readonly powerCalculator: ChargePowerCalculator;
 
   private readonly _prices: PriceWindow[];
   private readonly _scheduledLoads: ScheduledLoad[];
@@ -68,7 +61,7 @@ export class EVChargeAnalytics {
     this._prices = config.prices ?? [];
     this.priceLimit = toNumber(config.priceLimit);
 
-    this.ampsConfig = {
+    const ampsConfig: AmpsConfiguration = {
       maxChargerAmps: toNumber(config.maxChargerAmps),
       maxFuseAmps: toNumber(config.maxFuseAmps),
     };
@@ -106,6 +99,8 @@ export class EVChargeAnalytics {
       0,
       this.targetBatteryLevel - this.currentBatteryLevel,
     );
+
+    this.powerCalculator = new ChargePowerCalculator(ampsConfig, this.settings);
   }
 
   analyze(): EVChargeResult {
@@ -176,6 +171,10 @@ export class EVChargeAnalytics {
       ? chargeCompletedDate.toISOString()
       : undefined;
 
+    const sortedChargingSegments = chargingSegments.toSorted(
+      (a, b) => a.start.getTime() - b.start.getTime(),
+    );
+
     return {
       energyToFullWallWh,
       energyBeforeNextDesiredDepartureTimeWallWh,
@@ -185,6 +184,7 @@ export class EVChargeAnalytics {
       mostExpensiveRequiredSpot: mostExpensiveRequiredSpot ?? "100",
       chargeCompletedTime,
       nextChargeStartTime,
+      chargingSegments: sortedChargingSegments,
     } satisfies EVChargeResult;
   }
 
@@ -228,41 +228,6 @@ export class EVChargeAnalytics {
     return spotStart;
   }
 
-  private expectedMaxPowerAtSoc(soc: number): number {
-    const chargerFullPowerW = calculatePowerFromAmps(
-      this.ampsConfig.maxChargerAmps,
-      this.settings.voltage,
-      this.settings.phaseCount,
-    );
-
-    return createExpectedMaxPowerAtSoc(
-      chargerFullPowerW,
-      this.settings.empiricalTaperPoints,
-      this.settings.taperKneeStartPct,
-    )(soc);
-  }
-
-  private segmentAvailablePowerW(soc: number, segment: LoadSegment): number {
-    const loadAmps = segment.loadAmps ?? 0;
-    const availableCurrent = Math.max(
-      0,
-      this.ampsConfig.maxFuseAmps - loadAmps,
-    );
-    if (availableCurrent <= 0) {
-      return 0;
-    }
-
-    const voltage = this.getVoltageForSegment(segment);
-    const rawW = calculatePowerFromAmps(
-      availableCurrent,
-      voltage,
-      this.settings.phaseCount,
-    );
-    const capW = this.expectedMaxPowerAtSoc(soc);
-
-    return Math.min(rawW, capW);
-  }
-
   private capacityWallWh(
     windows: PriceWindow[],
     rangeStart: Date,
@@ -293,7 +258,10 @@ export class EVChargeAnalytics {
           return totalWallWh;
         }
 
-        const availablePowerW = this.segmentAvailablePowerW(estSoC, segment);
+        const availablePowerW = this.powerCalculator.segmentAvailablePowerW(
+          estSoC,
+          segment,
+        );
         const segmentHours = hoursBetween(segment.start, segment.end);
         const segWallWh = availablePowerW * segmentHours;
         totalWallWh += segWallWh;
@@ -349,7 +317,7 @@ export class EVChargeAnalytics {
       const [segmentStart, segmentEnd] = clipped;
       if (segmentEnd <= segmentStart) continue;
 
-      const availableWallW = this.segmentAvailablePowerW(
+      const availableWallW = this.powerCalculator.segmentAvailablePowerW(
         simulatedStateOfCharge,
         spot,
       );
@@ -381,7 +349,7 @@ export class EVChargeAnalytics {
         start: new Date(segmentStart),
         end: readyAtTime,
         value: spot.value,
-        loadAmps: this.wallWhToAmps(segmentWallWh),
+        loadAmps: this.powerCalculator.wallWhToAmps(segmentWallWh),
       });
 
       if (isLastSegment) {
@@ -398,28 +366,6 @@ export class EVChargeAnalytics {
       mostExpensive: null,
       readyAtTime: null,
     };
-  }
-
-  private getVoltageForSegment(segment: LoadSegment): number {
-    const drop = segment.gridVoltageDrop ?? 0;
-    return Math.max(1, this.settings.voltage - drop);
-  }
-
-  private wallWhToAmps(wallWh: number): number {
-    const powerW = Math.max(0, wallWh);
-    const voltage = this.settings.voltage;
-    const maxPhases = Math.max(1, Math.floor(this.settings.phaseCount));
-    const maxChargerAmps = Math.max(0, this.ampsConfig.maxChargerAmps);
-    if (powerW === 0 || voltage <= 0 || maxChargerAmps <= 0) {
-      return 0;
-    }
-
-    const maxPowerPerPhase = voltage * maxChargerAmps;
-    const requiredPhases = Math.ceil(powerW / maxPowerPerPhase);
-    const phasesToUse = Math.min(maxPhases, Math.max(1, requiredPhases));
-    const ampsPerPhase = powerW / (voltage * phasesToUse);
-
-    return Math.min(ampsPerPhase, maxChargerAmps);
   }
 
   getSettings(): EVChargeSettings | undefined {

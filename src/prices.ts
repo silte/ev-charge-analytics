@@ -2,9 +2,19 @@ import type { PriceCacheData, PriceSegment, PriceWindow } from "./types";
 import { clonePriceWindow } from "./common";
 import type { SegmentsWithLoadAmpsFn } from "./segments";
 
+/** Deep-clones and normalises a list of raw `PriceWindow` entries, defaulting to `[]` when undefined. */
 export const normalizePriceWindowList = (list?: PriceWindow[]): PriceWindow[] =>
   (list ?? []).map(clonePriceWindow);
 
+/**
+ * Builds the full `PriceCacheData` structure by intersecting every `PriceWindow`
+ * with the load-segment slices produced by `segmentsWithLoadAmps`, then
+ * partitioning the result into all-prices and eligible-prices collections.
+ * @param priceWindows       Raw hourly price windows from config.
+ * @param spotStart          Current time rounded to the nearest 15-minute boundary.
+ * @param priceLimit         Maximum price value for an eligible segment.
+ * @param segmentsWithLoadAmps Factory for slicing a time range into load-annotated segments.
+ */
 export const buildPriceCacheData = (
   priceWindows: PriceWindow[] | undefined,
   spotStart: Date,

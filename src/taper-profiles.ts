@@ -1,5 +1,11 @@
 import { type TaperProfile } from "./types";
 
+/**
+ * Built-in empirical taper profiles keyed by vehicle/charger model name.
+ * Each profile is a list of `{ power, level }` points describing the charger's
+ * maximum output (watts) at a given battery SoC percentage.
+ * Points must be sorted ascending by `level`.
+ */
 export const TAPER_PROFILES = {
   "Tesla-Model-S/X-LR-Raven": [
     { power: 10000, level: 88 },

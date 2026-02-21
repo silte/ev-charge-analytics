@@ -4,6 +4,7 @@ import type { LoadSegment, ScheduledLoad } from "./types";
 const sumDefined = (values: (number | undefined)[]): number =>
   values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 
+/** Normalises a raw `ScheduledLoad` entry, coercing string values and clamping amps to ≥ 0. */
 export const normalizeScheduledLoad = (load: ScheduledLoad): ScheduledLoad => ({
   start: new Date(load.start),
   end: new Date(load.end),
@@ -15,8 +16,16 @@ export const normalizeScheduledLoad = (load: ScheduledLoad): ScheduledLoad => ({
       : toNumber(load.gridVoltageDrop),
 });
 
+/** Function returned by `createSegmentsWithLoadAmps` that slices a time range into `LoadSegment` entries. */
 export type SegmentsWithLoadAmpsFn = (start: Date, end: Date) => LoadSegment[];
 
+/**
+ * Returns a factory function that, given a `[start, end]` query range, produces
+ * non-overlapping `LoadSegment` slices covering that range exactly. Each slice
+ * carries the summed `loadAmps` and `gridVoltageDrop` of all `scheduledLoads`
+ * that overlap it.
+ * @param scheduledLoads Pre-normalised list of scheduled home/EV loads.
+ */
 export const createSegmentsWithLoadAmps = (
   scheduledLoads: ScheduledLoad[],
 ): SegmentsWithLoadAmpsFn => {
