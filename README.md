@@ -133,7 +133,9 @@ const wallConnectorResult = wallConnector.analyze();
 
 Node-RED 5 supports this ESM package on Node.js 22 or later. In a Function node, add `@silte/ev-charge-analytics` in the **Setup → Modules** section and import it as `evca`. External modules must be enabled in the Node-RED settings and allowed by any configured module restrictions.
 
-GitHub Packages requires a personal access token (classic) with `read:packages` permission to install packages, including public packages. Add the following to the Node-RED user directory's `.npmrc`, replacing the placeholder with a token that can read this package. Do not commit the token or share this file:
+GitHub Packages requires a personal access token (classic) with `read:packages` permission to install packages, including public packages. [Create a Node-RED packages token](https://github.com/settings/tokens/new?description=nodered-packages-token&scopes=read:packages) with the description and scope preselected, choose an expiration date, and generate the token. Fine-grained personal access tokens are not supported by this registry.
+
+Add the following to the Node-RED user directory's `.npmrc`, replacing the placeholder with a token that can read this package. Do not commit the token or share this file:
 
 ```ini
 @silte:registry=https://npm.pkg.github.com
