@@ -21,7 +21,7 @@ Package up the Node-RED charging logic as a reusable TypeScript module. `EVCharg
 ## Usage
 
 ```ts
-import { EVChargeAnalytics } from "ev-charge-analytics";
+import { EVChargeAnalytics } from "@silte/ev-charge-analytics";
 
 const analytics = new EVChargeAnalytics({
   batteryLevel: 30,
@@ -131,4 +131,25 @@ const wallConnectorResult = wallConnector.analyze();
 
 ## Node-RED integration
 
-Call `new EVChargeAnalytics(config).analyze()` from a function node and assign the result to `msg.payload`.
+Node-RED 5 supports this ESM package on Node.js 22 or later. In a Function node, add `@silte/ev-charge-analytics` in the **Setup → Modules** section and import it as `evca`. External modules must be enabled in the Node-RED settings and allowed by any configured module restrictions.
+
+GitHub Packages requires a personal access token (classic) with `read:packages` permission to install packages, including public packages. Add the following to the Node-RED user directory's `.npmrc`, replacing the placeholder with a token that can read this package. Do not commit the token or share this file:
+
+```ini
+@silte:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=YOUR_READ_PACKAGES_TOKEN
+```
+
+The Function node receives the input configuration in `msg.payload`:
+
+```js
+const config = msg.payload;
+msg.payload = new evca.EVChargeAnalytics(config).analyze();
+return msg;
+```
+
+The package exports `EVChargeAnalytics` and the public configuration/result types from its root entry point.
+
+## Publishing
+
+Push a Git tag matching the package version (for example, `v1.0.0`) to run the GitHub Actions release workflow. It creates a GitHub Release with generated notes and publishes the package to GitHub Packages using `GITHUB_TOKEN`; no long-lived publish token is needed. Before the first release, ensure the repository Actions permission allows package writes and set package visibility to public if it should be available outside this repository.

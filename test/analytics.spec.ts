@@ -7,8 +7,8 @@ import {
   vi,
   type MockInstance,
 } from "vitest";
-import { EVChargeAnalytics } from "../src/index";
-import type { EVChargeConfig, PriceSegment, PriceWindow } from "../src/types";
+import { EVChargeAnalytics } from "../src/index.js";
+import type { EVChargeConfig, PriceSegment, PriceWindow } from "../src/types.js";
 
 const BASE_NOW = new Date("2026-02-15T00:00:00.000Z");
 
@@ -46,19 +46,15 @@ type GetDesiredDepartureTimesReturn = {
 };
 
 let buildChargingPlanSpy: MockInstance<
-  BuildChargingPlanArgs,
-  BuildChargingPlanReturn
+  (...args: BuildChargingPlanArgs) => BuildChargingPlanReturn
 >;
 let getDesiredDepartureTimesSpy: MockInstance<
-  GetDesiredDepartureTimesArgs,
-  GetDesiredDepartureTimesReturn
+  (...args: GetDesiredDepartureTimesArgs) => GetDesiredDepartureTimesReturn
 >;
 
 const setupSpies = (analytics: EVChargeAnalytics) => {
-  // @ts-expect-error test intentionally spies on private method
   buildChargingPlanSpy = vi.spyOn(analytics, "buildChargingPlan");
 
-  // @ts-expect-error test intentionally spies on private method
   getDesiredDepartureTimesSpy = vi.spyOn(analytics, "getDesiredDepartureTimes");
 };
 

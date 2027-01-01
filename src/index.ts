@@ -7,15 +7,27 @@ import type {
   PriceSegment,
   PriceWindow,
   ScheduledLoad,
-} from "./types";
-import { buildPriceCacheData } from "./prices";
-import { clamp, hoursBetween, toNumber, ChargeAmountConverter } from "./common";
-import { normalizeScheduledLoad, createSegmentsWithLoadAmps } from "./segments";
-import { resolveTaperPoints } from "./taper";
+} from "./types.js";
+import { buildPriceCacheData } from "./prices.js";
+import { clamp, hoursBetween, toNumber, ChargeAmountConverter } from "./common.js";
+import { normalizeScheduledLoad, createSegmentsWithLoadAmps } from "./segments.js";
+import { resolveTaperPoints } from "./taper.js";
 import {
   ChargePowerCalculator,
   type AmpsConfiguration,
-} from "./power-calculator";
+} from "./power-calculator.js";
+
+export type {
+  EVChargeConfig,
+  EVChargeResult,
+  EVChargeSettings,
+  LoadSegment,
+  PriceSegment,
+  PriceWindow,
+  ScheduledLoad,
+  SupportedTaperProfiles,
+  TaperProfile,
+} from "./types.js";
 
 const DEFAULT_VOLTAGE = 230;
 

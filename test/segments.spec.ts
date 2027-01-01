@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createSegmentsWithLoadAmps,
   normalizeScheduledLoad,
-} from "../src/segments";
-import type { ScheduledLoad } from "../src/types";
+} from "../src/segments.js";
+import type { ScheduledLoad } from "../src/types.js";
 
 describe("segments", () => {
   const baseStart = new Date("2026-02-15T00:00:00Z");

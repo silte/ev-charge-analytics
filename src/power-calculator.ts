@@ -1,6 +1,6 @@
-import type { EVChargeSettings, LoadSegment } from "./types";
-import { calculatePowerFromAmps } from "./common";
-import { createExpectedMaxPowerAtSoc } from "./taper";
+import type { EVChargeSettings, LoadSegment } from "./types.js";
+import { calculatePowerFromAmps } from "./common.js";
+import { createExpectedMaxPowerAtSoc } from "./taper.js";
 
 /** Amps configuration extracted from `EVChargeConfig` for circuit-level constraint calculations. */
 export type AmpsConfiguration = {

@@ -1,4 +1,4 @@
-import { TAPER_PROFILES } from "./taper-profiles";
+import { TAPER_PROFILES } from "./taper-profiles.js";
 
 /** Normalized price window with real Date instances. */
 export interface PriceWindow {

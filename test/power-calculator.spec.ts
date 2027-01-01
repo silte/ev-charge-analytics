@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ChargePowerCalculator } from "../src/power-calculator";
-import { resolveTaperPoints } from "../src/taper";
-import type { EVChargeConfig, LoadSegment } from "../src/types";
+import { ChargePowerCalculator } from "../src/power-calculator.js";
+import { resolveTaperPoints } from "../src/taper.js";
+import type { EVChargeConfig, LoadSegment } from "../src/types.js";
 
 const BASE_NOW = new Date("2026-02-15T00:00:00.000Z");
 

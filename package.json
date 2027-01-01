@@ -1,15 +1,35 @@
 {
-  "name": "ev-charge-analytics",
+  "name": "@silte/ev-charge-analytics",
   "version": "1.0.0",
-  "description": "",
+  "description": "Plan EV charging schedules using spot prices, home loads, and battery taper profiles.",
   "license": "ISC",
-  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/silte/ev-charge-analytics.git"
+  },
+  "homepage": "https://github.com/silte/ev-charge-analytics#readme",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
-    "build": "tsc",
-    "test": "vitest run"
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "verify": "npm run build && npm run typecheck && npm test",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run verify"
   },
   "files": [
     "dist"
@@ -17,6 +37,7 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.5.6",
-    "vitest": "^1.0.0"
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,6 +1,6 @@
-import type { PriceCacheData, PriceSegment, PriceWindow } from "./types";
-import { clonePriceWindow } from "./common";
-import type { SegmentsWithLoadAmpsFn } from "./segments";
+import type { PriceCacheData, PriceSegment, PriceWindow } from "./types.js";
+import { clonePriceWindow } from "./common.js";
+import type { SegmentsWithLoadAmpsFn } from "./segments.js";
 
 /** Deep-clones and normalises a list of raw `PriceWindow` entries, defaulting to `[]` when undefined. */
 export const normalizePriceWindowList = (list?: PriceWindow[]): PriceWindow[] =>

@@ -1,4 +1,4 @@
-import { type TaperProfile } from "./types";
+import { type TaperProfile } from "./types.js";
 
 /**
  * Built-in empirical taper profiles keyed by vehicle/charger model name.

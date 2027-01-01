@@ -1,5 +1,5 @@
-import { clamp, toNumber } from "./common";
-import type { LoadSegment, ScheduledLoad } from "./types";
+import { clamp, toNumber } from "./common.js";
+import type { LoadSegment, ScheduledLoad } from "./types.js";
 
 const sumDefined = (values: (number | undefined)[]): number =>
   values.reduce<number>((sum, value) => sum + (value ?? 0), 0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toNumber, clamp, ChargeAmountConverter } from "../src/common";
+import { toNumber, clamp, ChargeAmountConverter } from "../src/common.js";
 
 describe("common utilities", () => {
   it("coerces values to numbers with safe fallback", () => {

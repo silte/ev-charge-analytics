@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildPriceCacheData } from "../src/prices";
-import { createSegmentsWithLoadAmps } from "../src/segments";
-import type { PriceWindow, ScheduledLoad } from "../src/types";
+import { buildPriceCacheData } from "../src/prices.js";
+import { createSegmentsWithLoadAmps } from "../src/segments.js";
+import type { PriceWindow, ScheduledLoad } from "../src/types.js";
 
 describe("price helpers", () => {
   const spotStart = new Date("2026-02-15T00:00:00Z");

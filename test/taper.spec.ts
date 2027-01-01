@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createExpectedMaxPowerAtSoc, resolveTaperPoints } from "../src/taper";
+import { createExpectedMaxPowerAtSoc, resolveTaperPoints } from "../src/taper.js";
 
 describe("taper", () => {
   it("resolves named profiles and sorts taper points", () => {

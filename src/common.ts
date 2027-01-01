@@ -1,4 +1,4 @@
-import type { PriceWindow } from "./types";
+import type { PriceWindow } from "./types.js";
 
 /** Milliseconds in one hour. */
 export const HOUR_MS = 1000 * 60 * 60;

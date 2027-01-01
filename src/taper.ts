@@ -1,5 +1,5 @@
-import { TAPER_PROFILES } from "./taper-profiles";
-import type { SupportedTaperProfiles, TaperProfile } from "./types";
+import { TAPER_PROFILES } from "./taper-profiles.js";
+import type { SupportedTaperProfiles, TaperProfile } from "./types.js";
 
 const normalizeTaperPoints = (
   points?: ReadonlyArray<{ power: number; level: number }>,
